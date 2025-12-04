@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational AI Tools - Panagiotis Domvros</title>
+    <style>
+        :root {
+            /* Palette: Burgundy, Gold, Royal Blue - Based on note.html */
+            --burgundy: #800020;
+            --gold: #D4AF37;
+            --royal-blue: #002366;
+            --light-bg: #fdfbf7;
+            --text-main: #2c2c2c;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--royal-blue);
+            background-image: radial-gradient(circle at 50% 10%, #003399 0%, var(--royal-blue) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            min-height: 600px; 
+            background-color: var(--light-bg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border: 3px solid var(--gold);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Top Bar & Language Toggle */
+        .top-bar {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #fff, #f0f0f0);
+            border-bottom: 1px solid #ddd;
+            border-radius: 9px 9px 0 0;
+        }
+        
+        .header-section-title {
+            color: var(--royal-blue);
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-left: 10px;
+        }
+
+        .lang-btn {
+            background: var(--burgundy);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 8px 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .lang-btn:hover {
+            background: var(--gold);
+            color: var(--burgundy);
+            transform: translateY(-2px);
+        }
+
+        /* Slide Content */
+        .slide {
+            display: none;
+            padding: 40px 60px;
+            animation: fadeIn 0.5s ease-out;
+            background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><g fill="%23D4AF37" fill-opacity="0.03"><circle cx="20" cy="20" r="1"/></g></svg>');
+            flex: 1;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        /* Typography */
+        h1 { 
+            color: var(--burgundy); 
+            font-size: 2.5em; 
+            margin-bottom: 0.1em; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 3px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        h2 { 
+            color: var(--royal-blue); 
+            margin-top: 0; 
+            border-left: 6px solid var(--gold); 
+            padding-left: 20px;
+            font-size: 1.8em;
+        }
+        h3 { color: var(--burgundy); margin-top: 25px; font-size: 1.3em; }
+        p, li { font-size: 1.15em; line-height: 1.7; color: #333; margin-bottom: 10px; }
+        strong { color: var(--royal-blue); }
+        
+        ul, ol {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 15px 40px;
+            border-radius: 8px;
+        }
+
+        /* Title Slide Layout */
+        .title-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        .section-break {
+            background-color: var(--royal-blue);
+            color: var(--gold);
+            text-align: center;
+            padding: 100px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .section-break h1 {
+            color: var(--gold);
+            border-bottom-color: var(--white);
+        }
+
+        /* Info Boxes */
+        .box-limit {
+            background-color: #fff5f5;
+            border-left: 5px solid var(--burgundy);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .box-feature {
+            background-color: #f4f8ff;
+            border-left: 5px solid var(--royal-blue);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .box-gold {
+            background-color: #fffdf5;
+            border: 2px solid var(--gold);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #554400;
+        }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; border: 2px solid var(--gold); }
+        th { background: var(--burgundy); color: var(--gold); padding: 15px; text-align: left; font-size: 1.1em; }
+        td { padding: 15px; border-bottom: 1px solid #ddd; background: rgba(255,255,255,0.9); }
+        tr:nth-child(even) td { background: #f9f9f9; }
+
+        /* Footer & Controls */
+        .footer-area {
+            margin-top: auto;
+            background-color: var(--royal-blue);
+            border-top: 5px solid var(--gold);
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-radius: 0 0 9px 9px;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button.nav-btn {
+            background-color: var(--gold);
+            color: var(--royal-blue);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #b39226;
+        }
+        button.nav-btn:hover { background-color: #eac44e; transform: translateY(-2px); box-shadow: 0 6px 0 #b39226; }
+        button.nav-btn:active { transform: translateY(2px); box-shadow: 0 0 0 #b39226; }
+        button.nav-btn:disabled { background-color: #888; color: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        .slide-counter { color: var(--gold); font-weight: bold; letter-spacing: 2px; }
+
+        .footer-signature {
+            text-align: center;
+            color: var(--white);
+            font-size: 1em;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lang-en { display: none; }
+        .lang-el { display: block; }
+
+        /* Mobile tweaks */
+        @media (max-width: 768px) {
+            .slide { padding: 25px; }
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.4em; }
+            .section-break { padding: 40px 20px; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="top-bar">
+        <div class="header-section-title" id="headerTitle">AI Tools Presentation</div>
+        <button class="lang-btn" onclick="toggleLanguage()">🌐 EN / EL (Αλλαγή Γλώσσας)</button>
+    </div>
+
+    <div class="slide active">
+        <div class="title-layout">
+            <img src="greek logo.png" alt="Logo" style="max-height: 150px; margin-bottom:20px;" onerror="this.style.display='none'">
+            <div>
+                <div class="lang-el">
+                    <h1>Εργαλεία AI στην Εκπαίδευση</h1>
+                    <h2>Brisk Teaching & NotebookLM</h2>
+                    <p style="font-size: 1.4em; color: #555;">Δύο ισχυρά εργαλεία για τον σύγχρονο εκπαιδευτικό</p>
+                </div>
+                <div class="lang-en">
+                    <h1>AI Tools in Education</h1>
+                    <h2>Brisk Teaching & NotebookLM</h2>
+                    <p style="font-size: 1.4em; color: #555;">Two powerful tools for the modern educator</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="section-break">
+            <div class="lang-el">
+                <h1>Μέρος 1: Brisk Teaching</h1>
+                <p>Η επέκταση Chrome που εξοικονομεί χρόνο.</p>
+            </div>
+            <div class="lang-en">
+                <h1>Part 1: Brisk Teaching</h1>
+                <p>The time-saving Chrome extension.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Καλώς ήρθατε στο Brisk Teaching</h2>
+            <p>Το <strong>Brisk Teaching</strong> είναι μια δωρεάν επέκταση Chrome που λειτουργεί με Τεχνητή Νοημοσύνη (AI) και ενσωματώνεται απρόσκοπτα στα εργαλεία που ήδη χρησιμοποιείτε.</p>
+            <div class="box-feature">
+                <ul>
+                    <li><strong>Λειτουργεί εκεί που εργάζεστε:</strong> Δεν χρειάζεται αντιγραφή-επικόλληση. Ανοίγει πάνω από το Google Docs, Slides, YouTube, κ.λπ.</li>
+                    <li><strong>Εξοικονομεί χρόνο:</strong> Δημιουργεί εκπαιδευτικό υλικό και κουίζ σε δευτερόλεπτα.</li>
+                    <li><strong>Υποστηρίζει τη διαφοροποίηση:</strong> Προσαρμόζει το επίπεδο κειμένων για όλους τους μαθητές.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Welcome to Brisk Teaching</h2>
+            <p><strong>Brisk Teaching</strong> is a free AI-powered Chrome extension that integrates seamlessly into the tools you already use.</p>
+            <div class="box-feature">
+                <ul>
+                    <li><strong>Works where you do:</strong> No copy-pasting. It overlays directly onto Google Docs, Slides, YouTube, etc.</li>
+                    <li><strong>Saves Time:</strong> Creates educational resources and quizzes in seconds.</li>
+                    <li><strong>Supports Differentiation:</strong> Adjusts reading levels for all learners.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 1: Εγκατάσταση (Installation)</h2>
+            <p>Η διαδικασία είναι απλή:</p>
+            <ol>
+                <li>Μεταβείτε στο <strong>Chrome Web Store</strong>.</li>
+                <li>Αναζητήστε το "Brisk Teaching" και πατήστε <strong>"Προσθήκη στο Chrome"</strong>.</li>
+                <li>Το εικονίδιο του Brisk (μικρό 'B') θα εμφανίζεται κάτω δεξιά στην οθόνη σας σε υποστηριζόμενες σελίδες.</li>
+            </ol>
+            <div class="box-gold">
+                Συμβουλή: Καρφιτσώστε (Pin) την επέκταση στη μπάρα του Chrome για εύκολη πρόσβαση.
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Step 1: Installation</h2>
+            <p>The process is simple:</p>
+            <ol>
+                <li>Go to the <strong>Chrome Web Store</strong>.</li>
+                <li>Search for "Brisk Teaching" and click <strong>"Add to Chrome"</strong>.</li>
+                <li>The Brisk icon (small 'B') will appear in the bottom right of your screen on supported pages.</li>
+            </ol>
+            <div class="box-gold">
+                Tip: Pin the extension to your Chrome toolbar for easy access.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 2: Αλλαγή Επιπέδου & Μετάφραση</h2>
+            <p>Προσαρμόστε οποιοδήποτε άρθρο στις ανάγκες των μαθητών σας.</p>
+            <div class="box-feature">
+                <ul>
+                    <li>Βρείτε ένα άρθρο και πατήστε το εικονίδιο Brisk.</li>
+                    <li>Επιλέξτε <strong>"Change Level"</strong> και την επιθυμητή βαθμίδα (π.χ. 3η Δημοτικού).</li>
+                    <li><strong>Προαιρετικά:</strong> Επιλέξτε "Translate to Greek" για αυτόματη μετάφραση.</li>
+                </ul>
+            </div>
+            <p>Το Brisk δημιουργεί αυτόματα ένα νέο <strong>Google Doc</strong> με το απλοποιημένο κείμενο!</p>
+        </div>
+        <div class="lang-en">
+            <h2>Step 2: Change Level & Translate</h2>
+            <p>Adapt any article to your students' needs.</p>
+            <div class="box-feature">
+                <ul>
+                    <li>Find an article and click the Brisk icon.</li>
+                    <li>Select <strong>"Change Level"</strong> and the desired grade level (e.g., 3rd Grade).</li>
+                    <li><strong>Optional:</strong> Select "Translate to Greek" for automatic translation.</li>
+                </ul>
+            </div>
+            <p>Brisk automatically creates a new <strong>Google Doc</strong> with the simplified text!</p>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 3: Δημιουργία Υλικού (Create)</h2>
+            <p>Το κουμπί "Create" είναι το κέντρο ελέγχου.</p>
+            <ul>
+                <li><strong>Quiz:</strong> Ερωτήσεις σε Google Doc ή απευθείας σε <strong>Google Form</strong> (με αυτόματη διόρθωση!).</li>
+                <li><strong>Lesson Plan:</strong> Πλήρες σχέδιο μαθήματος με χρονισμό.</li>
+                <li><strong>Vocabulary List:</strong> Λίστες βασικού λεξιλογίου με ορισμούς.</li>
+                <li><strong>Worksheets:</strong> Φύλλα εργασίας με ερωτήσεις ανοιχτού τύπου.</li>
+            </ul>
+        </div>
+        <div class="lang-en">
+            <h2>Step 3: Create Resources</h2>
+            <p>The "Create" button is your control center.</p>
+            <ul>
+                <li><strong>Quiz:</strong> Questions in a Google Doc or directly in a <strong>Google Form</strong> (with auto-grading!).</li>
+                <li><strong>Lesson Plan:</strong> Full lesson plan with timing.</li>
+                <li><strong>Vocabulary List:</strong> Key vocabulary lists with definitions.</li>
+                <li><strong>Worksheets:</strong> Worksheets with open-ended questions.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 4: Αξιοποίηση YouTube</h2>
+            <p>Μετατρέψτε την παθητική προβολή σε ενεργή μάθηση (Flipped Classroom).</p>
+            <div class="box-feature">
+                <strong>Πώς λειτουργεί:</strong>
+                <ul>
+                    <li>Ανοίξτε ένα βίντεο στο YouTube.</li>
+                    <li>Πατήστε το εικονίδιο Brisk και επιλέξτε <strong>"Create"</strong>.</li>
+                    <li>Ζητήστε κουίζ, περίληψη ή φύλλο εργασίας βασισμένο στο βίντεο.</li>
+                </ul>
+            </div>
+            <p><strong>Σημαντικό:</strong> Δεν χρειάζεται να δείτε όλο το βίντεο. Το AI διαβάζει το transcript για εσάς!</p>
+        </div>
+        <div class="lang-en">
+            <h2>Step 4: Utilizing YouTube</h2>
+            <p>Turn passive viewing into active learning (Flipped Classroom).</p>
+            <div class="box-feature">
+                <strong>How it works:</strong>
+                <ul>
+                    <li>Open a YouTube video.</li>
+                    <li>Click the Brisk icon and select <strong>"Create"</strong>.</li>
+                    <li>Request a quiz, summary, or worksheet based on the video.</li>
+                </ul>
+            </div>
+            <p><strong>Key Point:</strong> You don't need to watch the whole video. The AI reads the transcript for you!</p>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 5: Αυτόματες Παρουσιάσεις</h2>
+            <p>Δημιουργήστε διαφάνειες από κείμενο σε δευτερόλεπτα.</p>
+            <ol>
+                <li>Έχοντας ανοιχτό ένα κείμενο/θέμα, επιλέξτε <strong>"Create" -> "Presentation"</strong>.</li>
+                <li>Το Brisk ανοίγει το <strong>Google Slides</strong> και χτίζει τη δομή σε πραγματικό χρόνο.</li>
+            </ol>
+            <div class="box-limit">
+                <em>Σημείωση:</em> Στη δωρεάν έκδοση, το Brisk φτιάχνει τον σκελετό και το κείμενο. Εσείς προσθέτετε τις εικόνες για αισθητική βελτίωση.
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Step 5: Automatic Presentations</h2>
+            <p>Create slides from text in seconds.</p>
+            <ol>
+                <li>With a text/topic open, select <strong>"Create" -> "Presentation"</strong>.</li>
+                <li>Brisk opens <strong>Google Slides</strong> and builds the structure in real-time.</li>
+            </ol>
+            <div class="box-limit">
+                <em>Note:</em> In the free version, Brisk builds the skeleton and text. You add the images for visual appeal.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 6: Ανατροφοδότηση (Feedback)</h2>
+            <p>Επιταχύνετε τη διόρθωση εργασιών σε Google Docs.</p>
+            <ul>
+                <li>Ανοίξτε την εργασία (Google Doc), πατήστε Brisk και <strong>"Give Feedback"</strong>.</li>
+                <li>Επιλογές:
+                    <ul>
+                        <li><strong>Glows & Grows:</strong> Θετικά & Σημεία βελτίωσης.</li>
+                        <li><strong>Targeted:</strong> Στοχευμένη διόρθωση.</li>
+                        <li><strong>Rubric:</strong> Βαθμολόγηση βάσει ρουμπρίκας.</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>Το Brisk προτείνει σχόλια και εσείς κάνετε "Insert".</p>
+        </div>
+        <div class="lang-en">
+            <h2>Step 6: Feedback Tools</h2>
+            <p>Speed up grading in Google Docs.</p>
+            <ul>
+                <li>Open the assignment (Google Doc), click Brisk and <strong>"Give Feedback"</strong>.</li>
+                <li>Options:
+                    <ul>
+                        <li><strong>Glows & Grows:</strong> Strengths & Improvements.</li>
+                        <li><strong>Targeted:</strong> Specific correction.</li>
+                        <li><strong>Rubric:</strong> Grade based on a rubric.</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>Brisk suggests comments and you click "Insert".</p>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Βήμα 7: Brisk Boost (Για Μαθητές)</h2>
+            <p>Ένας ασφαλής "Ψηφιακός Βοηθός" για τους μαθητές.</p>
+            <ul>
+                <li>Επιλέξτε <strong>"Boost Student Activity"</strong>.</li>
+                <li>Οι μαθητές μπαίνουν με κωδικό (χωρίς λογαριασμό) σε ασφαλές περιβάλλον.</li>
+                <li>Μπορούν να κάνουν ερωτήσεις στο AI για το μάθημα.</li>
+            </ul>
+            <div class="box-gold">
+                Ο εκπαιδευτικός έχει πλήρη εποπτεία και βλέπει όλες τις συνομιλίες σε πραγματικό χρόνο!
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Step 7: Brisk Boost (For Students)</h2>
+            <p>A safe "AI Tutor" for students.</p>
+            <ul>
+                <li>Select <strong>"Boost Student Activity"</strong>.</li>
+                <li>Students join with a code (no account needed) in a safe environment.</li>
+                <li>They can ask AI questions about the lesson.</li>
+            </ul>
+            <div class="box-gold">
+                The teacher has full oversight and sees all conversations in real-time!
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="section-break">
+            <div class="lang-el">
+                <h1>Μέρος 2: Google NotebookLM</h1>
+                <p>Ο προσωπικός σας AI συνεργάτης έρευνας.</p>
+            </div>
+            <div class="lang-en">
+                <h1>Part 2: Google NotebookLM</h1>
+                <p>Your personal AI research partner.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="title-layout">
+            <div class="lang-el">
+                <h2>Τι είναι το NotebookLM;</h2>
+                <p>Διαφέρει από τα υπόλοιπα AI εργαλεία λόγω της λειτουργίας <strong>"Grounding" (Γείωση)</strong>.</p>
+                <div class="box-feature">
+                    <strong>Πώς λειτουργεί:</strong>
+                    <ul>
+                        <li>Ανεβάζετε τα αρχεία σας (Πηγές).</li>
+                        <li>Το AI απαντά <strong>αποκλειστικά</strong> βάσει αυτών των αρχείων.</li>
+                        <li>Κάθε απάντηση συνοδεύεται από <strong>παραπομπές (citations)</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-en">
+                <h2>What is NotebookLM?</h2>
+                <p>It differs from other AI tools because of its <strong>"Grounding"</strong> feature.</p>
+                <div class="box-feature">
+                    <strong>How it works:</strong>
+                    <ul>
+                        <li>You upload your files (Sources).</li>
+                        <li>The AI answers <strong>exclusively</strong> based on these files.</li>
+                        <li>Every answer includes <strong>citations</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Πηγές (Sources) & Όρια</h2>
+            <h3>Τι μπορείτε να ανεβάσετε:</h3>
+            <ul>
+                <li>PDF, Google Docs, Slides.</li>
+                <li>Κείμενο (Copy-Paste) & Links από Websites.</li>
+                <li>Links από YouTube & Αρχεία Ήχου (MP3).</li>
+            </ul>
+            <div class="box-limit">
+                <strong>🛑 Τα Όρια του Λογαριασμού:</strong><br>
+                • <strong>50 Πηγές</strong> ανά Σημειωματάριο.<br>
+                • <strong>500.000 λέξεις</strong> ανά Πηγή.<br>
+                • Έως <strong>100 Σημειωματάρια</strong> συνολικά.
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Sources & Limits</h2>
+            <h3>What you can upload:</h3>
+            <ul>
+                <li>PDFs, Google Docs, Slides.</li>
+                <li>Text (Copy-Paste) & Website Links.</li>
+                <li>YouTube Links & Audio Files (MP3).</li>
+            </ul>
+            <div class="box-limit">
+                <strong>🛑 Account Limits:</strong><br>
+                • <strong>50 Sources</strong> per Notebook.<br>
+                • <strong>500,000 words</strong> per Source.<br>
+                • Up to <strong>100 Notebooks</strong> in total.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Οπτικό Υλικό & Παρουσιάσεις</h2>
+            <div class="box-feature">
+                <strong>📊 Δημιουργία Διαφανειών (Slides):</strong>
+                <p>Ζητήστε από το NotebookLM να δημιουργήσει αυτόματα μια παρουσίαση. Εξάγει ένα αρχείο <strong>Google Slides</strong> με δομημένες κουκκίδες (bullets).</p>
+            </div>
+            <div class="box-gold">
+                Επιλέξτε: "Suggested Actions" > "Create Slide Deck"
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Visuals & Presentations</h2>
+            <div class="box-feature">
+                <strong>📊 Slide Creation:</strong>
+                <p>Ask NotebookLM to automatically create a presentation. It exports a <strong>Google Slides</strong> file with structured bullets.</p>
+            </div>
+            <div class="box-gold">
+                Select: "Suggested Actions" > "Create Slide Deck"
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Audio Overview (Deep Dive)</h2>
+            <p>Μετατρέπει τα έγγραφά σας σε ένα ζωντανό Podcast μεταξύ δύο παρουσιαστών.</p>
+            <div class="box-feature">
+                <strong>Κουμπί "Customize":</strong>
+                <p>Πριν πατήσετε 'Generate', γράψτε στο πεδίο οδηγιών: <br>
+                <em>"Summarize this in Greek"</em>.<br>
+                Οι παρουσιαστές θα προσαρμοστούν στην εντολή σας.</p>
+            </div>
+            <div class="box-limit">
+                <strong>⚠️ Προσοχή:</strong> Η παραγωγή ήχου παίρνει λίγα λεπτά. Η προφορά στα Ελληνικά ενδέχεται να έχει ξενική χροιά.
+            </div>
+        </div>
+        <div class="lang-en">
+            <h2>Audio Overview (Deep Dive)</h2>
+            <p>Turns your documents into a lively Podcast between two hosts.</p>
+            <div class="box-feature">
+                <strong>"Customize" Button:</strong>
+                <p>Before clicking 'Generate', type in the instruction box: <br>
+                <em>"Summarize this in Greek"</em>.<br>
+                The hosts will adapt to your command.</p>
+            </div>
+            <div class="box-limit">
+                <strong>⚠️ Note:</strong> Audio generation takes a few minutes. Greek pronunciation may have a foreign accent.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="lang-el">
+            <h2>Συνοπτικός Πίνακας NotebookLM</h2>
+            <table>
+                <tr>
+                    <th style="width:40%">Λειτουργία</th>
+                    <th>Κατάσταση (Free Version)</th>
+                </tr>
+                <tr>
+                    <td><strong>Πηγές</strong></td>
+                    <td>50 αρχεία / 500k λέξεις ανά αρχείο</td>
+                </tr>
+                <tr>
+                    <td><strong>Audio (Podcast)</strong></td>
+                    <td>✅ <strong>Προσαρμόσιμο</strong> (Υποστηρίζει Ελληνικά μέσω οδηγιών)</td>
+                </tr>
+                <tr>
+                    <td><strong>Visuals</strong></td>
+                    <td>✅ <strong>Εξαγωγή σε Google Slides</strong></td>
+                </tr>
+            </table>
+        </div>
+        <div class="lang-en">
+            <h2>NotebookLM Summary Table</h2>
+            <table>
+                <tr>
+                    <th style="width:40%">Feature</th>
+                    <th>Status (Free Version)</th>
+                </tr>
+                <tr>
+                    <td><strong>Sources</strong></td>
+                    <td>50 files / 500k words per file</td>
+                </tr>
+                <tr>
+                    <td><strong>Audio (Podcast)</strong></td>
+                    <td>✅ <strong>Customizable</strong> (Supports Greek via prompting)</td>
+                </tr>
+                <tr>
+                    <td><strong>Visuals</strong></td>
+                    <td>✅ <strong>Export to Google Slides</strong></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer-area">
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+            <span class="slide-counter" id="counter">1 / 15</span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+
+        <div class="footer-signature lang-el">
+            ✨✍️ Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικών-Θεατρολόγος, Με την Επιφύλαξη Παντός Δικαιώματος ✍️✨
+        </div>
+        <div class="footer-signature lang-en">
+            ✨✍️ Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let isGreek = true;
+
+    function updateUI() {
+        // Update Counter
+        counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        
+        // Button States
+        prevBtn.disabled = currentSlide === 0;
+        
+        if (currentSlide === slides.length - 1) {
+            nextBtn.textContent = isGreek ? "Τέλος" : "Finish";
+            nextBtn.disabled = true;
+        } else {
+            nextBtn.textContent = isGreek ? "Επόμενο" : "Next";
+            nextBtn.disabled = false;
+        }
+        
+        prevBtn.textContent = isGreek ? "Προηγούμενο" : "Previous";
+
+        // Scroll to top of container when changing slide
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide += n;
+        
+        if (currentSlide < 0) currentSlide = 0;
+        if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+        
+        slides[currentSlide].classList.add('active');
+        updateUI();
+    }
+
+    function toggleLanguage() {
+        isGreek = !isGreek;
+        const elEls = document.querySelectorAll('.lang-el');
+        const enEls = document.querySelectorAll('.lang-en');
+
+        if (isGreek) {
+            elEls.forEach(e => e.style.display = 'block');
+            enEls.forEach(e => e.style.display = 'none');
+        } else {
+            elEls.forEach(e => e.style.display = 'none');
+            enEls.forEach(e => e.style.display = 'block');
+        }
+        updateUI();
+    }
+
+    // Initialize
+    updateUI();
+</script>
+
+</body>
+</html>
